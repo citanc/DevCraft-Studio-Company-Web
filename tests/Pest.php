@@ -57,3 +57,11 @@ function adminUser(string $role = 'admin'): User
         'is_active' => true,
     ]);
 }
+
+function customerUser(): User
+{
+    return User::factory()->create([
+        'role' => 'customer',
+        'is_active' => true,
+    ]);
+}

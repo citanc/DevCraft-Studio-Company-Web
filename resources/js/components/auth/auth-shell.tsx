@@ -18,18 +18,18 @@ export default function AuthShell({
     footer?: ReactNode;
 }) {
     return (
-        <div className="grid min-h-screen bg-white lg:grid-cols-[1fr_1.05fr]">
+        <div className="grid min-h-screen min-w-0 bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
             <Head title={title} />
 
-            <aside className="hero-gradient relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex">
+            <aside className="hero-gradient relative hidden min-w-0 flex-col justify-between overflow-hidden p-8 text-white xl:p-10 lg:flex">
                 <div className="grid-lines absolute inset-0" aria-hidden="true" />
                 <div className="relative">
                     <Logo name="DevCraft Studio" tone="dark" />
                 </div>
 
-                <div className="relative max-w-md">
+                <div className="relative max-w-md xl:max-w-lg">
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">Akun DevCraft</p>
-                    <h2 className="mt-4 font-display text-3xl font-bold leading-tight">
+                    <h2 className="mt-4 font-display text-3xl font-bold leading-tight xl:text-4xl">
                         Masuk, kelola pesanan, dan lanjutkan proyek dari satu tempat.
                     </h2>
                     <p className="mt-4 text-sm leading-relaxed text-slate-300">
@@ -45,7 +45,7 @@ export default function AuthShell({
                 </div>
             </aside>
 
-            <main className="flex flex-col">
+            <main className="flex min-w-0 flex-col">
                 <div className="flex items-center justify-between border-b border-border p-5 lg:hidden">
                     <Logo name="DevCraft Studio" />
                     <a href="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">

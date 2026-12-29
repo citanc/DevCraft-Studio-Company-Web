@@ -97,3 +97,41 @@ it('rejects a password change with the wrong current password', function () {
         ])
         ->assertSessionHasErrors('current_password');
 });
+
+it('allows an authenticated customer to edit their profile', function () {
+    $user = customerUser();
+
+    $this->actingAs($user)
+        ->get('/profil')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('site/profile/edit')
+            ->where('profile.name', $user->name)
+            ->where('profile.email', $user->email));
+
+    $this->actingAs($user)
+        ->from('/profil')
+        ->patch('/profil', [
+            'name' => 'Nama Baru',
+            'email' => 'baru@devcraft.test',
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/profil');
+
+    expect($user->fresh()->name)->toBe('Nama Baru')
+        ->and($user->fresh()->email)->toBe('baru@devcraft.test');
+});
+
+it('requires the current password before changing a profile password', function () {
+    $user = customerUser();
+
+    $this->actingAs($user)
+        ->from('/profil')
+        ->patch('/profil', [
+            'name' => $user->name,
+            'email' => $user->email,
+            'password' => 'NewSecret#2026',
+            'password_confirmation' => 'NewSecret#2026',
+        ])
+        ->assertSessionHasErrors('current_password');
+});

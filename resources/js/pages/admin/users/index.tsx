@@ -13,11 +13,13 @@ interface UserRow {
     id: number;
     name: string;
     email: string;
+    avatar: string | null;
     role: string;
     role_label: string;
     is_active: boolean;
     last_login_at: string | null;
     created_at: string | null;
+    updated_at: string | null;
 }
 
 interface InvitationRow {
@@ -187,6 +189,7 @@ export default function UsersIndex({ users, roles, invitations, invitationExpire
                                 <th>Peran</th>
                                 <th>Status</th>
                                 <th>Login terakhir</th>
+                                <th>Terakhir diperbarui</th>
                                 <th className="text-right">Aksi</th>
                             </tr>
                         </thead>
@@ -194,10 +197,17 @@ export default function UsersIndex({ users, roles, invitations, invitationExpire
                             {users.map((user) => (
                                 <tr key={user.id}>
                                     <td>
-                                        <Link href={`/admin/users/${user.id}/edit`} className="font-medium text-navy hover:text-brand-700">
-                                            {user.name}
-                                        </Link>
-                                        <span className="block text-xs text-muted-foreground">{user.email}</span>
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-ice text-[0.65rem] font-semibold text-muted-foreground">
+                                                {user.avatar ? <img src={user.avatar} alt="" className="h-full w-full object-cover" /> : user.name.slice(0, 1).toUpperCase()}
+                                            </div>
+                                            <div>
+                                                <Link href={`/admin/users/${user.id}/edit`} className="font-medium text-navy hover:text-brand-700">
+                                                    {user.name}
+                                                </Link>
+                                                <span className="block text-xs text-muted-foreground">{user.email}</span>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td className="text-xs text-ink">{roles[user.role] ?? user.role_label}</td>
                                     <td>
@@ -210,6 +220,7 @@ export default function UsersIndex({ users, roles, invitations, invitationExpire
                                         </span>
                                     </td>
                                     <td className="whitespace-nowrap text-xs text-muted-foreground">{formatDateTime(user.last_login_at) || 'Belum pernah'}</td>
+                                    <td className="whitespace-nowrap text-xs text-muted-foreground">{formatDateTime(user.updated_at) || '—'}</td>
                                     <td>
                                         <div className="flex items-center justify-end gap-1">
                                             <Link

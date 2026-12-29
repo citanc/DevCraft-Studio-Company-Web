@@ -11,6 +11,7 @@ use App\Http\Controllers\Site\PackageController;
 use App\Http\Controllers\Site\PaymentController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PortfolioController;
+use App\Http\Controllers\Site\ProfileController;
 use App\Http\Controllers\Site\ServiceController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\TeamController;
@@ -33,6 +34,8 @@ Route::patch('/keranjang/{package}', [CartController::class, 'update'])->name('k
 Route::delete('/keranjang/{package}', [CartController::class, 'remove'])->name('keranjang.remove');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/pesanan/{order}/bukti-bayar', [PaymentController::class, 'storeProof'])->name('pesanan.proof.store');
     Route::get('/pesanan/{order}/bukti-bayar/{proof}', [PaymentController::class, 'downloadProof'])->name('pesanan.proof.download');
     Route::post('/checkout', [CartController::class, 'checkout'])->name('checkout.store');

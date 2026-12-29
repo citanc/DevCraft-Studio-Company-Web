@@ -1,10 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Menu, MessageCircle, ShoppingCart } from 'lucide-react';
+import { ArrowRight, ClipboardList, LogOut, Menu, MessageCircle, Pencil, ShoppingCart, UserRound } from 'lucide-react';
 import { useState } from 'react';
 
 import Logo from '@/components/site/logo';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
@@ -13,6 +14,7 @@ const NAV = [
     { label: 'Paket', href: '/paket' },
     { label: 'Preview Desain', href: '/desain' },
     { label: 'Portfolio', href: '/portfolio' },
+    { label: 'Tim', href: '/tim' },
     { label: 'Kontak', href: '/kontak' },
 ];
 
@@ -32,7 +34,7 @@ export default function SiteHeader() {
 
     return (
         <header className="sticky top-0 z-40 border-b border-border/70 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
-            <div className="container-page flex h-16 items-center justify-between gap-4">
+            <div className="container-page flex h-[69px] items-center justify-between gap-4">
                 <Logo name={site.brand.name ?? 'DevCraft Studio'} />
 
                 <nav aria-label="Navigasi utama" className="hidden items-center gap-0.5 md:flex">
@@ -42,7 +44,7 @@ export default function SiteHeader() {
                             href={item.href}
                             aria-current={isActive(item.href) ? 'page' : undefined}
                             className={cn(
-                                'rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-50 hover:text-brand-700 xl:px-3',
+                                'rounded-lg px-3 py-2.5 text-[15px] font-medium text-slate-600 transition-colors hover:bg-brand-50 hover:text-brand-700 xl:px-3.5',
                                 isActive(item.href) && 'bg-brand-50 text-brand-700',
                             )}
                         >
@@ -55,16 +57,6 @@ export default function SiteHeader() {
                     <Link href="/keranjang" aria-label="Keranjang" className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-navy transition-colors hover:bg-brand-50 hover:text-brand-700">
                         <ShoppingCart className="h-5 w-5" aria-hidden="true" />
                         {cart.count > 0 ? <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[0.65rem] font-bold text-white">{cart.count}</span> : null}
-                    </Link>
-                    <Link
-                        href="/tim"
-                        aria-current={isActive('/tim') ? 'page' : undefined}
-                        className={cn(
-                            'hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-50 hover:text-brand-700 lg:inline-flex',
-                            isActive('/tim') && 'bg-brand-50 text-brand-700',
-                        )}
-                    >
-                        Tim
                     </Link>
                     {whatsapp.configured && whatsapp.url ? (
                         <a
@@ -81,10 +73,36 @@ export default function SiteHeader() {
                         <>
                             {auth.user.role === 'customer' ? (
                                 <>
-                                    <Button asChild size="sm" variant="outline" className="h-9 rounded-lg px-3"><Link href="/pesanan-saya">Pesanan Saya</Link></Button>
+                                    <Link href="/pesanan-saya" aria-label="Pesanan Saya" title="Pesanan Saya" className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-navy transition-colors hover:bg-brand-50 hover:text-brand-700"><ClipboardList className="h-5 w-5" aria-hidden="true" /></Link>
                                 </>
                             ) : null}
-                            <Link href="/logout" method="post" as="button" className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-50 hover:text-brand-700">Keluar</Link>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button
+                                        type="button"
+                                        aria-label="Menu akun"
+                                        title="Menu akun"
+                                        className="inline-flex h-10 max-w-40 items-center gap-1.5 border-0 bg-transparent px-2 text-navy transition-colors hover:bg-brand-50 hover:text-brand-700"
+                                    >
+                                        <UserRound className="h-5 w-5" aria-hidden="true" />
+                                        <span className="truncate text-sm font-medium">{auth.user.name}</span>
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-44">
+                                    <DropdownMenuItem asChild>
+                                        <Link href="/profil" className="w-full cursor-pointer">
+                                            <Pencil className="h-4 w-4" aria-hidden="true" />
+                                            Edit profile
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                        <Link href="/logout" method="post" as="button" className="w-full cursor-pointer">
+                                            <LogOut className="h-4 w-4" aria-hidden="true" />
+                                            Keluar
+                                        </Link>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </>
                     ) : (
                         <>
@@ -132,11 +150,13 @@ export default function SiteHeader() {
                                     <>
                                         <Button asChild className="w-full"><Link href="/keranjang" onClick={() => setOpen(false)}>Keranjang</Link></Button>
                                         <Button asChild variant="outline" className="w-full"><Link href="/pesanan-saya" onClick={() => setOpen(false)}>Pesanan Saya</Link></Button>
+                                        <Button asChild variant="outline" className="w-full"><Link href="/profil" onClick={() => setOpen(false)}>Profil saya</Link></Button>
                                     </>
                                 ) : null
                             ) : (
                                 <Button asChild className="w-full"><Link href="/login" onClick={() => setOpen(false)}>Masuk</Link></Button>
                             )}
+                            {auth.user && auth.user.role !== 'customer' ? <Button asChild variant="outline" className="w-full"><Link href="/profil" onClick={() => setOpen(false)}>Profil saya</Link></Button> : null}
                             {auth.user ? <Link href="/logout" method="post" as="button" onClick={() => setOpen(false)} className="inline-flex w-full items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-navy">Keluar</Link> : <Link href="/daftar" onClick={() => setOpen(false)} className="inline-flex w-full items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-navy">Daftar</Link>}
                             <Button asChild variant="outline" className="w-full">
                                 <Link href="/kontak" onClick={() => setOpen(false)}>

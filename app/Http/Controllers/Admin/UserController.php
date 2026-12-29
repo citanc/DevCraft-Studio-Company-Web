@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Models\UserInvitation;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,11 +24,15 @@ class UserController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'avatar' => filled($user->avatar)
+                    ? (Str::startsWith($user->avatar, ['http://', 'https://']) ? $user->avatar : Storage::disk('public')->url($user->avatar))
+                    : null,
                 'role' => $user->role->value,
                 'role_label' => $user->role->label(),
                 'is_active' => $user->is_active,
                 'last_login_at' => $user->last_login_at?->toIso8601String(),
                 'created_at' => $user->created_at?->toIso8601String(),
+                'updated_at' => $user->updated_at?->toIso8601String(),
             ])->all(),
             'invitations' => UserInvitation::query()
                 ->open()

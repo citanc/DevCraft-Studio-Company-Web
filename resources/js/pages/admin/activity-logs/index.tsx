@@ -69,6 +69,7 @@ const ACTION_LABELS: Record<string, string> = {
     'technology.deleted': 'Teknologi dihapus',
     'settings.updated': 'Pengaturan diperbarui',
     'account.updated': 'Akun sendiri diperbarui',
+    'profile.updated': 'Profil diperbarui',
     'user.created': 'Pengguna dibuat',
     'user.updated': 'Pengguna diperbarui',
     'user.deleted': 'Pengguna dihapus',
@@ -76,6 +77,21 @@ const ACTION_LABELS: Record<string, string> = {
     'media.uploaded': 'Media diunggah',
     'media.updated': 'Media diperbarui',
     'media.deleted': 'Media dihapus',
+};
+
+const CHANGE_LABELS: Record<string, string> = {
+    name: 'Nama',
+    email: 'Email',
+    avatar: 'Foto profil',
+    password: 'Kata sandi',
+};
+
+const formatChangeValue = (value: unknown) => {
+    if (value === null || value === undefined || value === '') {
+        return 'Kosong';
+    }
+
+    return String(value);
 };
 
 export default function ActivityLogsIndex({
@@ -137,6 +153,30 @@ export default function ActivityLogsIndex({
                                             <td>
                                                 <span className="font-medium text-navy">{ACTION_LABELS[log.action] ?? log.action}</span>
                                                 <span className="block font-mono text-[0.65rem] text-muted-foreground">{log.action}</span>
+                                                {log.properties?.changes && typeof log.properties.changes === 'object' ? (
+                                                    <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                                                        {Object.entries(log.properties.changes as Record<string, unknown>).map(([field, change]) => {
+                                                            const label = CHANGE_LABELS[field] ?? field;
+
+                                                            if (typeof change === 'object' && change !== null && 'from' in change && 'to' in change) {
+                                                                const values = change as { from: unknown; to: unknown };
+
+                                                                return (
+                                                                    <div key={field}>
+                                                                        <span className="font-medium text-ink">{label}:</span>{' '}
+                                                                        {formatChangeValue(values.from)} → {formatChangeValue(values.to)}
+                                                                    </div>
+                                                                );
+                                                            }
+
+                                                            return (
+                                                                <div key={field}>
+                                                                    <span className="font-medium text-ink">{label}:</span> {formatChangeValue(change)}
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                ) : null}
                                             </td>
                                             <td className="text-xs text-muted-foreground">
                                                 {log.subject_type ? `${log.subject_type}${log.subject_id ? ` #${log.subject_id}` : ''}` : '—'}

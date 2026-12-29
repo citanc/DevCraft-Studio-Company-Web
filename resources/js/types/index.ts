@@ -47,6 +47,7 @@ export interface AuthUser {
     id: number;
     name: string;
     email: string;
+    avatar: string | null;
     role: string;
     role_label: string;
 }
